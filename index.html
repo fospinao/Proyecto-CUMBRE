@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convención UMA 2027 · Misión Posible Bajaj</title>
+<meta name="claude:search" content="Presentación animada de la propuesta de Brutal para la Convención 2027 de Grupo UMA, Misión Posible Bajaj 2027, La Cumbre Secreta. Son 52 diapositivas a pantalla completa que se pasan con flechas, clic o deslizando. Cada cambio es un corte de señal con glitch digital y los textos se descifran carácter por carácter, como una transmisión encriptada de cine de espías. Fondo negro con acentos rojos.">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:ui-monospace,Menlo,Consolas,monospace;color:#fff;-webkit-user-select:none;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#000;cursor:pointer}
+#fin,#gl{position:absolute;inset:0;width:1920px;height:1080px}
+#fin img{position:absolute;inset:0;width:1920px;height:1080px;display:block;pointer-events:none}
+#gl{z-index:9;display:none}
+#bar{position:fixed;left:0;bottom:0;height:2px;width:0;background:#ff2a1f;transition:width .4s cubic-bezier(.2,.7,.2,1);z-index:80}
+#hud{position:fixed;left:0;right:0;bottom:14px;display:flex;justify-content:center;align-items:center;gap:10px;z-index:90;opacity:0;transition:opacity .35s;pointer-events:none}
+#hud.on{opacity:1;pointer-events:auto}
+#hud button{all:unset;cursor:pointer;width:44px;height:44px;border-radius:22px;background:rgba(18,18,18,.78);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-size:17px;line-height:1;color:#fff}
+#hud button:hover,#hud button:focus-visible{border-color:#ff2a1f;color:#ff2a1f}
+#hud button.act{background:#ff2a1f;border-color:#ff2a1f;color:#fff}
+#cnt{min-width:74px;text-align:center;font-size:13px;letter-spacing:.14em;padding:0 6px;color:rgba(255,255,255,.85)}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:12px;letter-spacing:.4em;color:rgba(255,255,255,.55);z-index:1}
+</style>
+</head>
+<body>
+<div id="load">ESTABLECIENDO CONEXIÓN…</div>
+<div id="stage"><div id="fin"></div><canvas id="gl" width="1920" height="1080"></canvas></div>
+<div id="bar"></div>
+<div id="hud">
+  <button id="bp" aria-label="Anterior" title="Anterior (←)">&#9664;</button>
+  <span id="cnt">01 / 52</span>
+  <button id="bn" aria-label="Siguiente" title="Siguiente (→)">&#9654;</button>
+  <button id="ba" aria-label="Reproducción automática" title="Reproducción automática (P)">&#8635;</button>
+  <button id="bf" aria-label="Pantalla completa" title="Pantalla completa (F)">&#9974;</button>
+</div>
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+varying vec2 v;
+uniform sampler2D A,B,T,C,M;
+uniform int ne,mode;
+uniform vec4 E[8];
+uniform vec4 F[8];
+uniform float tp,ms,seed,hasA,hasT,z,settle;
+uniform int nr;
+uniform vec4 R[16];
+uniform vec4 Q[16];
+const vec3 RED=vec3(1.,.165,.12);
+float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
+vec2 uvp(vec2 p){return vec2(p.x/1920.,1.-p.y/1080.);}
+vec3 sA(vec2 p){return texture2D(A,clamp(uvp(p),0.,1.)).rgb*hasA;}
+vec4 sT(vec2 p){return texture2D(T,clamp(uvp(p),0.,1.));}
+vec3 comp(vec2 p){
+  vec2 q=(p-vec2(960.,540.))/z+vec2(960.,540.);
+  vec3 bg=texture2D(B,clamp(uvp(q),0.,1.)).rgb;
+  vec3 glow=vec3(0.);
+  if(ne>0){
+    float id=floor(texture2D(M,clamp(uvp(q),0.,1.)).r*255.+.5);
+    for(int i=0;i<8;i++){
+      if(i>=ne) break;
+      vec4 e=E[i]; vec4 f=F[i];
+      float lt=ms-f.x; float pr=clamp(lt/f.y,0.,1.); float ep=pr*pr*(3.-2.*pr);
+      float rev,d,inb;
+      if(f.z<.5){float fr=e.x-30.+ep*(e.z+60.);d=q.x-fr;rev=step(d,0.);inb=step(e.y-4.,q.y)*step(q.y,e.y+e.w+4.);}
+      else if(f.z<1.5){float fr=e.y-30.+ep*(e.w+60.);d=q.y-fr;rev=step(d,0.);inb=step(e.x-4.,q.x)*step(q.x,e.x+e.z+4.);}
+      else{float nb=14.;float j=floor((q.y-e.y)/e.w*nb);float bp=clamp((lt-j*38.)/(f.y*.55),0.,1.);bp=1.-pow(1.-bp,3.);
+        float fr=e.x-10.+bp*(e.z+20.);d=q.x-fr;rev=step(d,0.);inb=step(e.y,q.y)*step(q.y,e.y+e.w)*step(bp,.999)*.55;}
+      float act=step(0.,lt)*step(pr,.9999);
+      if(abs(id-f.w)<.5){
+        vec3 hot=bg+RED*.32*exp(min(d,0.)*.012)*act;
+        bg=mix(texture2D(C,clamp(uvp(q),0.,1.)).rgb,hot,rev*step(0.,lt));
+      }
+      glow+=(RED*(exp(-abs(d)*.45)*1.3+exp(-abs(d)*.035)*.2)+vec3(1.)*exp(-abs(d)*2.2)*.55)*inb*act;
+    }
+  }
+  if(hasT<.5) return bg+glow;
+  vec4 tx=vec4(0.);
+  for(int i=0;i<16;i++){
+    if(i>=nr) break;
+    vec4 r=R[i];
+    if(q.x<r.x||q.x>=r.x+r.z||q.y<r.y||q.y>=r.y+r.w) continue;
+    float lt=ms-Q[i].x; if(lt<0.) continue;
+    float cw=Q[i].y,nc=Q[i].z,dur=Q[i].w,W=7.;
+    float fx=(q.x-r.x)/cw,c=floor(fx);
+    float front=lt/dur*(nc+W);
+    if(c<front-W){
+      float sp=5.*exp(-max(0.,lt-dur)/110.)*step(lt,dur+500.);
+      vec4 m=sT(q);
+      if(sp>.3){vec4 l=sT(q-vec2(sp,0.)),rr=sT(q+vec2(sp,0.));tx=vec4(l.r,m.g,rr.b,max(m.a,max(l.a,rr.a)*.8));}
+      else tx=m;
+    }else if(c<front){
+      float k=floor(ms/48.);
+      float rc=floor(h(vec2(c+float(i)*31.,k))*nc);
+      vec4 s=sT(vec2(r.x+(rc+fract(fx))*cw,q.y));
+      float f=.45+.55*h(vec2(c*3.1,k+float(i)));
+      tx=vec4(mix(s.rgb,RED*s.a,.6),s.a)*f;
+      if(c>=floor(front)-0.5){
+        float yy=(q.y-r.y)/r.w;
+        float blk=step(.24,yy)*step(yy,.78);
+        tx=mix(tx,vec4(RED,1.),blk*.95);
+      }
+    }
+  }
+  return bg*(1.-tx.a)+tx.rgb+glow;
+}
+void main(){
+  vec2 P=vec2(v.x*1920.,(1.-v.y)*1080.);
+  vec3 c;
+  if(tp<1.&&mode==0){
+    c=mix(sA(P),comp(P),tp*tp*(3.-2.*tp));
+  }else if(tp<1.&&mode==2){
+    float e2=tp*tp*(3.-2.*tp); float fr=-30.+e2*1140.; float d=P.y-fr;
+    c=d<0.?comp(P):sA(P)*(1.-.35*tp);
+    c+=RED*(exp(-abs(d)*.45)*1.3+exp(-abs(d)*.03)*.2)+vec3(1.)*exp(-abs(d)*2.2)*.55;
+  }else if(tp<1.){
+    float env=pow(sin(3.14159265*tp),.8);
+    float tq=floor(ms/40.)+seed*17.;
+    float y=P.y/1080.;
+    float b1=floor(y*mix(5.,20.,h(vec2(tq,1.))));
+    float b2=floor(y*72.);
+    float sh=0.;
+    if(h(vec2(b1,tq))>.5) sh+=(h(vec2(b1,tq+9.))-.5)*640.*env;
+    if(h(vec2(b2,tq*1.3))>.88) sh+=(h(vec2(b2,tq+3.))-.5)*180.*env;
+    vec2 q=P+vec2(sh,0.);
+    if(h(vec2(b1,tq+20.))>.84&&env>.25){float px=4.+env*260.*h(vec2(b1,tq+5.));q.x=floor(q.x/px)*px;}
+    float sw=step(h(vec2(b1,floor(tq/2.)+7.))*.6+.2,tp);
+    float ca=env*16.;
+    vec3 a=vec3(sA(q+vec2(ca,0.)).r,sA(q).g,sA(q-vec2(ca,0.)).b);
+    vec3 b=vec3(comp(q+vec2(ca,0.)).r,comp(q).g,comp(q-vec2(ca,0.)).b);
+    c=mix(a,b,sw);
+    c*=1.-.22*env*step(.5,fract(P.y/3.));
+    c+=(h(P+tq)-.5)*.12*env;
+    c+=RED*step(.975,h(vec2(b2,tq+50.)))*step(h(vec2(floor(P.x/120.),b2+tq)),.55)*env*.9;
+    c*=1.-.2*env;
+  }else{
+    float ca=settle*5.;
+    if(ca>.2) c=vec3(comp(P+vec2(ca,0.)).r,comp(P).g,comp(P-vec2(ca,0.)).b);
+    else c=comp(P);
+    float sy=(ms-520.)/1300.*1080.;
+    float d=abs(P.y-sy);
+    c+=RED*(exp(-d*.9)*.55+exp(-d*.06)*.06)*step(0.,sy)*step(sy,1080.)*hasT*(ne>0?0.:1.);
+  }
+  gl_FragColor=vec4(c,1.);
+}
+</script>
+<script>
+const S=[{"n":1,"rows":[],"els":[],"m":0},{"n":2,"rows":[],"els":[],"m":2},{"n":3,"rows":[{"k":"t","r":[124,549,250,150],"n":7},{"k":"b","r":[122,699,730,36],"n":53},{"k":"b","r":[121,735,732,37],"n":51},{"k":"b","r":[121,772,735,37],"n":50},{"k":"b","r":[122,809,634,37],"n":45},{"k":"b","r":[121,846,501,49],"n":34}],"els":[],"m":1},{"n":4,"rows":[{"k":"t","r":[154,731,305,151],"n":8},{"k":"b","r":[148,882,499,46],"n":32}],"els":[{"i":1,"r":[40,40,573,994],"s":1},{"i":2,"r":[613,40,645,994],"s":1},{"i":3,"r":[1258,40,617,994],"s":1}],"m":0},{"n":5,"rows":[{"k":"t","r":[124,277,360,151],"n":10},{"k":"s","r":[122,428,628,82],"n":25},{"k":"b","r":[122,510,827,48],"n":59},{"k":"b","r":[121,558,764,38],"n":51},{"k":"b","r":[122,596,786,37],"n":55},{"k":"b","r":[122,633,817,37],"n":61},{"k":"b","r":[121,670,794,37],"n":52},{"k":"b","r":[121,707,577,49],"n":41}],"els":[],"m":2},{"n":6,"rows":[{"k":"t","r":[124,277,430,151],"n":11},{"k":"s","r":[122,428,440,81],"n":17},{"k":"b","r":[120,509,948,48],"n":60},{"k":"b","r":[120,557,947,51],"n":63},{"k":"b","r":[122,622,892,48],"n":62},{"k":"b","r":[121,670,945,37],"n":65},{"k":"b","r":[122,707,913,37],"n":69},{"k":"b","r":[121,744,410,50],"n":27}],"els":[],"m":2},{"n":7,"rows":[{"k":"t","r":[478,384,963,106],"n":30},{"k":"t","r":[121,490,1682,201],"n":26}],"els":[],"m":2},{"n":8,"rows":[],"els":[{"i":1,"r":[0,67,1920,946],"s":0}],"m":1},{"n":9,"rows":[{"k":"t","r":[124,277,408,151],"n":12},{"k":"s","r":[122,428,1124,82],"n":45},{"k":"b","r":[119,510,806,48],"n":54},{"k":"b","r":[120,558,729,38],"n":48},{"k":"b","r":[122,596,771,37],"n":55},{"k":"b","r":[122,633,735,37],"n":50},{"k":"b","r":[122,670,797,37],"n":55},{"k":"b","r":[120,707,698,37],"n":47},{"k":"b","r":[122,744,756,38],"n":55},{"k":"b","r":[122,782,427,49],"n":29}],"els":[],"m":1},{"n":10,"rows":[{"k":"b","r":[271,395,1296,66],"n":62},{"k":"b","r":[263,461,1313,51],"n":67},{"k":"b","r":[329,512,1180,50],"n":62},{"k":"b","r":[373,562,1091,65],"n":57}],"els":[],"m":2},{"n":11,"rows":[{"k":"b","r":[1571,684,303,50],"n":21},{"k":"b","r":[1451,739,425,35],"n":47},{"k":"b","r":[1438,774,437,27],"n":41},{"k":"b","r":[1481,801,393,26],"n":37},{"k":"b","r":[1520,827,355,26],"n":38},{"k":"b","r":[1430,853,444,24],"n":49},{"k":"b","r":[1442,877,434,26],"n":46},{"k":"b","r":[1442,903,433,26],"n":44},{"k":"b","r":[1045,918,188,33],"n":15},{"k":"b","r":[1529,929,345,34],"n":36},{"k":"b","r":[198,930,128,42],"n":11},{"k":"b","r":[627,930,141,42],"n":11},{"k":"b","r":[1070,951,137,34],"n":10}],"els":[{"i":1,"r":[63,76,433,894],"s":1},{"i":2,"r":[491,76,432,896],"s":1},{"i":3,"r":[793,70,655,901],"s":1}],"m":0},{"n":12,"rows":[{"k":"h","r":[1487,612,364,61],"n":19},{"k":"b","r":[1471,678,380,41],"n":32},{"k":"b","r":[1423,719,428,29],"n":36},{"k":"b","r":[1588,748,262,42],"n":24},{"k":"b","r":[1426,796,426,39],"n":41},{"k":"b","r":[1411,835,440,30],"n":37},{"k":"b","r":[1489,865,362,29],"n":34},{"k":"b","r":[1414,894,438,30],"n":40},{"k":"b","r":[1545,924,305,39],"n":26}],"els":[{"i":1,"r":[85,47,1381,986],"s":1}],"m":0},{"n":13,"rows":[{"k":"b","r":[1501,156,357,56],"n":21},{"k":"b","r":[1450,219,409,36],"n":36},{"k":"b","r":[1450,255,408,27],"n":36},{"k":"b","r":[1559,282,298,37],"n":27},{"k":"b","r":[1446,324,411,35],"n":43},{"k":"b","r":[1488,359,369,26],"n":39},{"k":"b","r":[1437,385,422,27],"n":47},{"k":"b","r":[1435,412,424,26],"n":43},{"k":"b","r":[1456,438,403,27],"n":43},{"k":"b","r":[1511,465,346,26],"n":38},{"k":"b","r":[1562,491,295,35],"n":30}],"els":[{"i":1,"r":[83,129,1469,833],"s":2}],"m":0},{"n":14,"rows":[{"k":"b","r":[1522,129,337,56],"n":19},{"k":"b","r":[1446,192,410,52],"n":34},{"k":"b","r":[1515,251,343,39],"n":29},{"k":"b","r":[1418,290,441,30],"n":39},{"k":"b","r":[1424,320,435,30],"n":41},{"k":"b","r":[1425,350,433,30],"n":41},{"k":"b","r":[1412,380,444,30],"n":40},{"k":"b","r":[1413,410,445,30],"n":37},{"k":"b","r":[1463,440,395,30],"n":36},{"k":"b","r":[1629,470,227,40],"n":19}],"els":[{"i":1,"r":[46,47,1528,996],"s":0}],"m":0},{"n":15,"rows":[{"k":"b","r":[1275,136,550,56],"n":32},{"k":"b","r":[1359,198,463,53],"n":37}],"els":[{"i":1,"r":[63,39,1794,1002],"s":1}],"m":0},{"n":16,"rows":[{"k":"b","r":[1390,618,461,43],"n":31},{"k":"b","r":[1392,661,458,48],"n":25},{"k":"b","r":[1408,712,444,37],"n":44},{"k":"b","r":[1381,749,470,28],"n":45},{"k":"b","r":[1399,777,452,28],"n":41},{"k":"b","r":[1399,805,452,28],"n":45},{"k":"b","r":[1408,833,443,28],"n":44},{"k":"b","r":[1426,861,425,28],"n":40},{"k":"b","r":[1550,889,301,37],"n":29}],"els":[{"i":1,"r":[41,43,1497,993],"s":2}],"m":0},{"n":17,"rows":[{"k":"b","r":[1404,698,453,39],"n":41},{"k":"b","r":[1392,737,464,30],"n":39},{"k":"b","r":[1424,767,432,30],"n":37},{"k":"b","r":[1606,797,249,41],"n":21},{"k":"b","r":[1375,848,482,41],"n":41},{"k":"b","r":[1398,889,461,30],"n":37},{"k":"b","r":[1480,919,375,42],"n":31}],"els":[{"i":1,"r":[41,43,1636,993],"s":0}],"m":0},{"n":18,"rows":[{"k":"b","r":[1344,605,402,44],"n":27},{"k":"h","r":[1322,649,427,64],"n":18},{"k":"b","r":[1208,714,540,39],"n":51},{"k":"b","r":[1192,753,554,30],"n":50},{"k":"b","r":[1210,783,537,32],"n":45},{"k":"b","r":[1201,815,544,30],"n":43},{"k":"b","r":[1225,845,522,30],"n":41},{"k":"b","r":[1209,875,536,42],"n":43}],"els":[{"i":1,"r":[215,44,895,990],"s":1}],"m":0},{"n":19,"rows":[{"k":"b","r":[1433,122,408,34],"n":35},{"k":"b","r":[1471,156,370,46],"n":22},{"k":"b","r":[1471,209,371,36],"n":34},{"k":"b","r":[1423,245,417,24],"n":44},{"k":"b","r":[1484,269,357,25],"n":35},{"k":"b","r":[1433,294,410,28],"n":45},{"k":"b","r":[1536,322,304,36],"n":29}],"els":[{"i":1,"r":[41,43,1592,993],"s":2}],"m":0},{"n":20,"rows":[],"els":[{"i":1,"r":[0,0,1920,1080],"s":0}],"m":0},{"n":21,"rows":[{"k":"t","r":[124,277,627,150],"n":17},{"k":"s","r":[122,427,1018,83],"n":44},{"k":"b","r":[121,510,778,48],"n":54},{"k":"b","r":[121,558,886,38],"n":60},{"k":"b","r":[122,596,823,37],"n":61},{"k":"b","r":[121,633,880,37],"n":61},{"k":"b","r":[121,670,889,37],"n":65},{"k":"b","r":[121,707,887,37],"n":62},{"k":"b","r":[122,744,884,38],"n":65},{"k":"b","r":[122,782,743,37],"n":53},{"k":"b","r":[121,819,829,49],"n":62}],"els":[],"m":2},{"n":22,"rows":[{"k":"b","r":[1164,105,174,44],"n":17},{"k":"b","r":[537,112,397,44],"n":41},{"k":"b","r":[63,216,78,35],"n":7},{"k":"b","r":[35,251,106,35],"n":11},{"k":"b","r":[1710,413,123,44],"n":13},{"k":"b","r":[1525,663,170,44],"n":15},{"k":"b","r":[99,799,35,44],"n":3},{"k":"b","r":[1284,813,104,44],"n":9},{"k":"b","r":[559,918,107,45],"n":10},{"k":"b","r":[811,936,139,44],"n":14}],"els":[{"i":1,"r":[179,104,1562,872],"s":1}],"m":0},{"n":23,"rows":[{"k":"b","r":[1562,565,306,37],"n":22},{"k":"b","r":[1654,602,210,38],"n":14},{"k":"b","r":[1625,645,238,35],"n":24},{"k":"b","r":[1653,680,210,35],"n":23},{"k":"b","r":[1547,721,318,33],"n":33},{"k":"b","r":[1587,754,278,24],"n":29},{"k":"b","r":[1575,778,290,24],"n":29},{"k":"b","r":[1542,802,323,24],"n":34},{"k":"b","r":[1531,826,334,24],"n":36},{"k":"b","r":[1532,850,333,24],"n":35},{"k":"b","r":[1584,874,281,24],"n":31},{"k":"b","r":[1563,898,302,24],"n":29},{"k":"b","r":[1588,922,275,34],"n":30}],"els":[{"i":1,"r":[47,30,1557,996],"s":2}],"m":0},{"n":24,"rows":[{"k":"b","r":[1295,129,564,56],"n":36},{"k":"b","r":[1322,193,536,40],"n":42},{"k":"b","r":[1271,233,587,30],"n":51},{"k":"b","r":[1322,263,536,30],"n":48},{"k":"b","r":[1337,293,521,30],"n":43},{"k":"b","r":[1273,323,585,30],"n":50},{"k":"b","r":[1388,353,469,41],"n":42}],"els":[{"i":1,"r":[39,42,1473,996],"s":0}],"m":0},{"n":25,"rows":[{"k":"b","r":[1589,736,275,49],"n":18},{"k":"b","r":[1402,791,462,36],"n":49},{"k":"b","r":[1389,827,476,27],"n":47},{"k":"b","r":[1422,854,442,27],"n":46},{"k":"b","r":[1381,881,484,27],"n":50},{"k":"b","r":[1473,908,391,27],"n":39},{"k":"b","r":[1389,935,474,36],"n":47}],"els":[{"i":1,"r":[41,47,1643,990],"s":1}],"m":0},{"n":26,"rows":[{"k":"t","r":[104,277,836,157],"n":21},{"k":"s","r":[101,434,814,82],"n":34},{"k":"b","r":[100,516,699,33],"n":61},{"k":"b","r":[101,549,694,30],"n":62},{"k":"b","r":[102,579,691,30],"n":65},{"k":"b","r":[101,609,749,30],"n":65},{"k":"b","r":[101,639,736,30],"n":69},{"k":"b","r":[102,669,488,40],"n":46}],"els":[],"m":1},{"n":27,"rows":[{"k":"b","r":[1295,790,545,35],"n":51},{"k":"b","r":[1359,825,482,25],"n":45},{"k":"b","r":[1322,850,518,26],"n":49},{"k":"b","r":[1312,876,530,23],"n":56},{"k":"b","r":[1392,899,448,34],"n":51}],"els":[{"i":1,"r":[41,43,1581,993],"s":2}],"m":0},{"n":28,"rows":[{"k":"b","r":[1406,599,436,39],"n":33},{"k":"h","r":[1501,638,342,40],"n":17},{"k":"h","r":[1522,678,321,48],"n":16},{"k":"b","r":[1427,737,414,39],"n":40},{"k":"b","r":[1332,776,510,30],"n":43},{"k":"b","r":[1366,806,476,30],"n":44},{"k":"b","r":[1323,836,518,30],"n":42},{"k":"b","r":[1404,866,437,30],"n":39},{"k":"b","r":[1405,896,435,30],"n":40},{"k":"b","r":[1470,926,369,39],"n":32}],"els":[{"i":1,"r":[41,43,1585,993],"s":0}],"m":0},{"n":29,"rows":[{"k":"b","r":[1335,813,526,35],"n":53},{"k":"b","r":[1381,848,480,26],"n":47},{"k":"b","r":[1398,874,464,25],"n":46},{"k":"b","r":[1388,899,473,25],"n":49},{"k":"b","r":[1350,924,511,26],"n":49},{"k":"b","r":[1436,950,425,35],"n":43}],"els":[{"i":1,"r":[76,41,1730,994],"s":1}],"m":0},{"n":30,"rows":[{"k":"b","r":[1384,802,456,39],"n":42},{"k":"b","r":[1385,841,456,30],"n":39},{"k":"b","r":[1373,871,466,30],"n":43},{"k":"b","r":[1402,901,437,44],"n":29}],"els":[{"i":1,"r":[41,43,1584,994],"s":2}],"m":0},{"n":31,"rows":[{"k":"t","r":[105,474,955,157],"n":25},{"k":"s","r":[103,631,665,82],"n":27},{"k":"b","r":[102,713,741,33],"n":70},{"k":"b","r":[102,746,709,30],"n":66},{"k":"b","r":[101,776,739,30],"n":65},{"k":"b","r":[101,806,401,39],"n":39}],"els":[],"m":2},{"n":32,"rows":[{"k":"b","r":[1553,722,311,58],"n":16},{"k":"b","r":[1452,782,412,35],"n":46},{"k":"b","r":[1381,817,483,26],"n":51},{"k":"b","r":[1340,843,525,26],"n":51},{"k":"b","r":[1447,869,417,27],"n":43},{"k":"b","r":[1368,896,496,26],"n":49},{"k":"b","r":[1379,922,485,26],"n":50},{"k":"b","r":[1480,948,383,35],"n":40}],"els":[{"i":1,"r":[41,43,1628,986],"s":0}],"m":0},{"n":33,"rows":[{"k":"t","r":[123,234,691,112],"n":23},{"k":"s","r":[149,352,197,82],"n":2},{"k":"s","r":[122,346,532,90],"n":22},{"k":"b","r":[120,436,612,39],"n":58},{"k":"b","r":[120,475,634,32],"n":55},{"k":"b","r":[120,507,640,30],"n":52},{"k":"b","r":[120,537,410,42],"n":33},{"k":"b","r":[121,586,662,39],"n":61},{"k":"b","r":[121,625,657,30],"n":60},{"k":"b","r":[121,655,647,30],"n":57},{"k":"b","r":[121,685,613,30],"n":54},{"k":"b","r":[121,715,644,30],"n":61},{"k":"b","r":[121,745,600,39],"n":55}],"els":[{"i":2,"r":[1030,131,786,949],"s":1}],"m":1},{"n":34,"rows":[{"k":"b","r":[1601,136,239,42],"n":17},{"k":"b","r":[1303,178,536,44],"n":34},{"k":"b","r":[1355,229,487,39],"n":43},{"k":"b","r":[1329,268,511,30],"n":44},{"k":"b","r":[1337,298,505,30],"n":47},{"k":"b","r":[1530,328,309,39],"n":26}],"els":[{"i":1,"r":[41,43,1592,993],"s":2}],"m":0},{"n":35,"rows":[],"els":[{"i":1,"r":[0,0,1920,1080],"s":0}],"m":0},{"n":36,"rows":[{"k":"b","r":[1406,154,419,41],"n":29},{"k":"h","r":[1321,195,504,54],"n":26},{"k":"b","r":[1325,257,500,37],"n":48},{"k":"b","r":[1329,294,496,31],"n":44},{"k":"b","r":[1349,325,476,27],"n":41},{"k":"b","r":[1330,352,495,29],"n":48},{"k":"b","r":[1345,381,480,26],"n":46},{"k":"b","r":[1358,407,466,37],"n":45}],"els":[{"i":2,"r":[343,43,844,988],"s":1}],"m":0},{"n":37,"rows":[{"k":"b","r":[1435,147,406,40],"n":29},{"k":"b","r":[1354,187,485,50],"n":28},{"k":"b","r":[1323,242,516,40],"n":49},{"k":"b","r":[1351,282,489,28],"n":46},{"k":"b","r":[1331,310,510,28],"n":46},{"k":"b","r":[1362,338,478,32],"n":51}],"els":[{"i":1,"r":[41,43,1589,993],"s":2}],"m":0},{"n":38,"rows":[{"k":"t","r":[121,163,836,124],"n":26},{"k":"s","r":[119,287,652,67],"n":33},{"k":"b","r":[119,355,656,45],"n":52},{"k":"b","r":[119,400,620,34],"n":46},{"k":"b","r":[118,434,705,35],"n":54},{"k":"b","r":[119,469,721,35],"n":55},{"k":"b","r":[118,504,719,35],"n":54},{"k":"b","r":[118,539,531,44],"n":44}],"els":[{"i":2,"r":[1083,29,793,994],"s":0}],"m":0},{"n":39,"rows":[{"k":"t","r":[127,433,863,123],"n":28},{"k":"s","r":[127,556,486,82],"n":19},{"k":"b","r":[126,638,766,33],"n":69},{"k":"b","r":[125,671,812,30],"n":72},{"k":"b","r":[126,701,803,30],"n":72},{"k":"b","r":[126,731,768,30],"n":74},{"k":"b","r":[125,761,758,30],"n":67},{"k":"b","r":[125,791,814,30],"n":75},{"k":"b","r":[125,821,528,40],"n":45}],"els":[],"m":2},{"n":40,"rows":[{"k":"b","r":[1608,607,241,38],"n":19},{"k":"b","r":[1483,645,367,49],"n":21},{"k":"b","r":[1434,704,413,37],"n":37},{"k":"b","r":[1405,741,443,29],"n":43},{"k":"b","r":[1422,770,427,28],"n":37},{"k":"b","r":[1418,798,431,28],"n":39},{"k":"b","r":[1405,826,444,29],"n":44},{"k":"b","r":[1438,855,409,38],"n":39}],"els":[{"i":1,"r":[45,45,1309,990],"s":1}],"m":0},{"n":41,"rows":[{"k":"b","r":[1340,136,502,54],"n":32},{"k":"b","r":[1293,197,546,52],"n":45},{"k":"b","r":[1365,257,476,39],"n":47},{"k":"b","r":[1334,296,507,30],"n":48},{"k":"b","r":[1334,326,507,30],"n":42},{"k":"b","r":[1438,356,401,40],"n":37}],"els":[{"i":1,"r":[41,43,1621,994],"s":2}],"m":0},{"n":42,"rows":[{"k":"t","r":[123,430,832,149],"n":23},{"k":"s","r":[122,579,554,83],"n":23},{"k":"b","r":[120,662,778,39],"n":69},{"k":"b","r":[121,701,800,30],"n":73},{"k":"b","r":[121,731,762,30],"n":72},{"k":"b","r":[120,761,703,30],"n":64},{"k":"b","r":[120,791,783,40],"n":69}],"els":[],"m":1},{"n":43,"rows":[{"k":"b","r":[1497,136,366,37],"n":28},{"k":"b","r":[1625,173,237,48],"n":14},{"k":"b","r":[1507,257,356,37],"n":33},{"k":"b","r":[1562,294,301,27],"n":30},{"k":"b","r":[1479,321,382,28],"n":36},{"k":"b","r":[1475,349,388,27],"n":38},{"k":"b","r":[1474,376,387,28],"n":36},{"k":"b","r":[1497,404,364,27],"n":38},{"k":"b","r":[1476,431,385,37],"n":41}],"els":[{"i":1,"r":[49,43,1580,994],"s":0}],"m":0},{"n":44,"rows":[],"els":[{"i":1,"r":[0,0,1920,1080],"s":1}],"m":0},{"n":45,"rows":[{"k":"b","r":[1438,758,408,34],"n":40},{"k":"b","r":[1425,792,420,26],"n":44},{"k":"b","r":[1407,818,438,25],"n":46},{"k":"b","r":[1406,843,440,26],"n":46},{"k":"b","r":[1452,869,394,26],"n":41},{"k":"b","r":[1445,895,399,25],"n":41},{"k":"b","r":[1436,920,408,35],"n":45}],"els":[{"i":1,"r":[51,43,1571,994],"s":2}],"m":0},{"n":46,"rows":[],"els":[{"i":1,"r":[0,1,1920,1078],"s":0}],"m":0},{"n":47,"rows":[],"els":[{"i":1,"r":[0,0,1920,1080],"s":1}],"m":0},{"n":48,"rows":[{"k":"b","r":[1430,151,416,35],"n":43},{"k":"b","r":[1431,186,414,25],"n":44},{"k":"b","r":[1404,211,442,26],"n":48},{"k":"b","r":[1512,237,332,34],"n":35}],"els":[{"i":1,"r":[51,43,1590,994],"s":2}],"m":0},{"n":49,"rows":[{"k":"b","r":[1553,720,292,57],"n":16},{"k":"b","r":[1391,786,455,34],"n":50},{"k":"b","r":[1424,820,421,26],"n":43},{"k":"b","r":[1362,846,484,25],"n":50},{"k":"b","r":[1346,871,498,26],"n":51},{"k":"b","r":[1426,897,419,25],"n":45},{"k":"b","r":[1417,922,427,35],"n":44}],"els":[{"i":1,"r":[51,43,1587,994],"s":0}],"m":0},{"n":50,"rows":[],"els":[{"i":1,"r":[0,0,1920,1080],"s":1}],"m":0},{"n":51,"rows":[{"k":"t","r":[124,154,982,150],"n":26},{"k":"s","r":[122,304,912,78],"n":38},{"k":"b","r":[121,382,757,34],"n":67},{"k":"b","r":[121,416,750,30],"n":66},{"k":"b","r":[120,446,726,30],"n":67},{"k":"b","r":[121,476,737,30],"n":67},{"k":"b","r":[120,506,744,32],"n":62},{"k":"b","r":[119,538,440,42],"n":34}],"els":[],"m":2},{"n":52,"rows":[{"k":"t","r":[100,416,368,107],"n":12},{"k":"t","r":[102,523,491,73],"n":18},{"k":"t","r":[611,596,165,307],"n":1},{"k":"b","r":[101,903,1719,10],"n":240},{"k":"b","r":[100,913,1719,19],"n":238},{"k":"b","r":[101,932,1719,20],"n":240},{"k":"b","r":[101,952,1721,28],"n":242}],"els":[],"m":2}];
+const N=S.length,$=id=>document.getElementById(id);
+const stage=$('stage'),fin=$('fin'),cv=$('gl'),bar=$('bar'),hud=$('hud'),cnt=$('cnt');
+const pad=n=>String(n).padStart(2,'0');
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let cur=-1,token=0,raf=0,auto=null,hudT=null,curAs=null,fade=null;
+const cache=new Map();
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='scale('+s+') translate(-50%,-50%)';}
+addEventListener('resize',fit);fit();
+
+function img(src){return new Promise(r=>{const i=new Image();i.decoding='async';i.onload=()=>{(i.decode?i.decode():Promise.resolve()).then(()=>r(i),()=>r(i))};i.onerror=()=>r(null);i.src=src;});}
+function load(i){
+  if(i<0||i>=N) return Promise.resolve(null);
+  if(cache.has(i)) return cache.get(i);
+  const s=S[i],has=s.rows.length>0;
+  const el=s.els.length>0;
+  const pr=Promise.all([img('img/s'+pad(s.n)+'.jpg'),(has||el)?img('img/n'+pad(s.n)+'.jpg'):null,has?img('img/t'+pad(s.n)+'.png'):null,el?img('img/b'+pad(s.n)+'.jpg'):null,el?img('img/m'+pad(s.n)+'.png'):null]).then(([full,bg,t,base,map])=>{
+    if(!full) return null; full.alt='Diapositiva '+s.n;
+    const okT=!!(bg&&t), okE=!!(bg&&base&&map);
+    return {full,bg:bg||null,tx:okT?t:null,base:okE?base:null,map:okE?map:null};});
+  cache.set(i,pr); return pr;
+}
+function prune(){for(const k of [...cache.keys()]) if(Math.abs(k-cur)>2) cache.delete(k);}
+
+let gl=null,U={},tex=[];
+(function(){try{
+  gl=cv.getContext('webgl',{alpha:false,antialias:false}); if(!gl) return;
+  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
+  const pg=gl.createProgram();
+  gl.attachShader(pg,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,$('fs').textContent));
+  gl.linkProgram(pg); if(!gl.getProgramParameter(pg,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pg));
+  gl.useProgram(pg);
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const loc=gl.getAttribLocation(pg,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  ['A','B','T','C','M','ne','mode','tp','ms','seed','hasA','hasT','z','settle','nr'].forEach(k=>U[k]=gl.getUniformLocation(pg,k));
+  U.E=gl.getUniformLocation(pg,'E[0]');U.F=gl.getUniformLocation(pg,'F[0]');U.R=gl.getUniformLocation(pg,'R[0]');U.Q=gl.getUniformLocation(pg,'Q[0]');
+  for(let u=0;u<5;u++){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,0]));tex.push(t);}
+  gl.uniform1i(U.A,0);gl.uniform1i(U.B,1);gl.uniform1i(U.T,2);gl.uniform1i(U.C,3);gl.uniform1i(U.M,4);gl.activeTexture(gl.TEXTURE4);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;});
+}catch(e){gl=null;}})();
+function up(u,im,alpha){gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,tex[u]);
+    const fm=alpha===2?gl.LUMINANCE:alpha?gl.RGBA:gl.RGB; gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,alpha===1);
+  if(im) gl.texImage2D(gl.TEXTURE_2D,0,fm,fm,gl.UNSIGNED_BYTE,im);
+  else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,0]));}
+
+function plan(s,t0){
+  const R=new Float32Array(64),Q=new Float32Array(64);let t=t0,end=t0;
+  const rows=s.rows.slice(0,16);
+  rows.forEach((r,i)=>{
+    const [x,y,w,h]=r.r; let cw=Math.max(9,Math.min(64,w/Math.max(1,r.n))); const nc=Math.ceil(w/cw);
+    const dur=r.k==='t'?700:r.k==='s'?560:r.k==='h'?500:Math.max(340,Math.min(620,w*.55));
+    R.set([x,y,w,h],i*4);Q.set([t,cw,nc,dur],i*4);
+    end=Math.max(end,t+dur);
+    t+=r.k==='t'?360:r.k==='s'?260:r.k==='h'?230:(rows.length>9?60:85);
+  });
+  return {R,Q,n:rows.length,end};
+}
+function showFinal(as){fin.replaceChildren(as.full);fin.style.opacity=1;cv.style.display='none';}
+function stopAll(){cancelAnimationFrame(raf);raf=0;if(fade){try{fade.cancel()}catch(e){}fade=null;}}
+async function go(i,back){
+  if(i<0||i>=N||i===cur) return;
+  const my=++token; stopAll(); if(curAs) showFinal(curAs);
+  const as=await load(i); if(my!==token||!as) return;
+  $('load').style.display='none';
+  const s=S[i],prevAs=curAs; cur=i; curAs=as;
+  bar.style.width=((i+1)/N*100)+'%'; cnt.textContent=pad(i+1)+' / '+pad(N);
+  try{history.replaceState(null,'','#s'+(i+1));}catch(e){}
+  load(i+1);load(i+2);load(i-1);prune();
+  if(RM||!gl){
+    if(!prevAs){showFinal(as);return;}
+    const old=fin.firstChild;fin.appendChild(as.full);
+    fade=as.full.animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});
+    fade.onfinish=()=>{if(my===token)showFinal(as);};return;
+  }
+  const decode=!back&&!!as.tx, elem=!back&&!!as.base;
+  const mode=back?0:(prevAs?s.m:0);
+  const DUR=back?260:(!prevAs?700:mode===1?620:mode===2?480:280), CAM=2600, CZ=back?0:.03;
+  up(0,prevAs?prevAs.full:null,0); up(1,decode?as.bg:(elem&&!as.tx?as.bg:as.full),0); up(2,decode?as.tx:null,1);
+  up(3,elem?as.base:null,0); up(4,elem?as.map:null,2);
+  const E=new Float32Array(32),F=new Float32Array(32); let te=DUR*.55, tText=DUR*.62, ne=0, eEnd=0;
+  if(elem){ const multi=s.els.length>1;
+    s.els.slice(0,8).forEach((e,j)=>{const d=multi?640:820; E.set(e.r,j*4); F.set([te,d,e.s,e.i],j*4); eEnd=te+d; tText=te+d*.5; te+=multi?270:0; ne++;}); }
+  gl.uniform1i(U.ne,ne);gl.uniform1i(U.mode,mode);gl.uniform4fv(U.E,E);gl.uniform4fv(U.F,F);
+  const pl=decode?plan(s,tText):{R:new Float32Array(64),Q:new Float32Array(64),n:0,end:Math.max(DUR,eEnd)};
+  gl.uniform1f(U.hasA,prevAs?1:0);gl.uniform1f(U.hasT,decode?1:0);gl.uniform1i(U.nr,pl.n);
+  gl.uniform4fv(U.R,pl.R);gl.uniform4fv(U.Q,pl.Q);gl.uniform1f(U.seed,(i*7.31)%13);
+  const total=back?DUR:Math.max(CAM,pl.end+620,eEnd+300), t00=performance.now();
+  const frame=now=>{
+    if(my!==token) return;
+    const t=now-t00;
+    if(t>=total){showFinal(as);return;}
+    const k=Math.min(1,t/CAM);
+    gl.uniform1f(U.tp,Math.min(1,t/DUR));gl.uniform1f(U.ms,t);
+    gl.uniform1f(U.z,1+CZ*Math.pow(1-k,3));
+    gl.uniform1f(U.settle,t>DUR?Math.exp(-(t-DUR)/90):0);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    if(cv.style.display!=='block') cv.style.display='block';
+    raf=requestAnimationFrame(frame);
+  };
+  frame(t00);
+}
+const next=()=>go(Math.min(N-1,cur+1),false), prev=()=>go(Math.max(0,cur-1),true);
+function poke(){hud.classList.add('on');clearTimeout(hudT);hudT=setTimeout(()=>hud.classList.remove('on'),2600);}
+function toggleAuto(){const b=$('ba');if(auto){clearInterval(auto);auto=null;b.classList.remove('act');}else{b.classList.add('act');auto=setInterval(()=>{if(cur>=N-1){toggleAuto();}else next();},9000);}}
+function full(){try{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen()).catch(()=>{});}catch(e){}}
+addEventListener('keydown',e=>{const k=e.key;
+  if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'||k==='ArrowDown'){e.preventDefault();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'||k==='Backspace'){e.preventDefault();prev();}
+  else if(k==='Home')go(0,true); else if(k==='End')go(N-1,true);
+  else if(k==='f'||k==='F')full(); else if(k==='p'||k==='P')toggleAuto();});
+let tx=null,ty=null;
+stage.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY;});
+stage.addEventListener('pointerup',e=>{ if(tx===null)return; const dx=e.clientX-tx,dy=e.clientY-ty; tx=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){dx<0?next():prev();}
+  else if(Math.abs(dx)<12&&Math.abs(dy)<12){const r=stage.getBoundingClientRect();((e.clientX-r.left)/r.width<0.28)?prev():next();}
+  poke();});
+addEventListener('pointermove',poke);
+$('bp').onclick=prev;$('bn').onclick=next;$('ba').onclick=toggleAuto;$('bf').onclick=full;
+function fromHash(){const m=/^#s(\d+)$/.exec(location.hash);return m?Math.max(0,Math.min(N-1,+m[1]-1)):0;}
+addEventListener('hashchange',()=>{const i=fromHash();if(i!==cur)go(i,true);});
+(function(){go(fromHash(),false);poke();})();
+</script>
+</body>
+</html>
