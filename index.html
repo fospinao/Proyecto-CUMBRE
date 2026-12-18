@@ -20,12 +20,18 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:ui-mo
 #hud button:hover,#hud button:focus-visible{border-color:#ff2a1f;color:#ff2a1f}
 #hud button.act{background:#ff2a1f;border-color:#ff2a1f;color:#fff}
 #cnt{min-width:74px;text-align:center;font-size:13px;letter-spacing:.14em;padding:0 6px;color:rgba(255,255,255,.85)}
+#lk{position:absolute;right:49px;top:590px;z-index:12;display:flex;align-items:center;gap:14px;padding:13px 22px 12px;border:2px solid #ff2a1f;background:rgba(255,42,31,.14);color:#fff;text-decoration:none;font:italic 700 25px/1 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .45s,background .2s,visibility 0s .45s}
+#lk.on{opacity:1;visibility:visible;transition:opacity .45s,background .2s}
+#lk:hover,#lk:focus-visible{background:#ff2a1f;outline:none}
+#lk i{width:9px;height:9px;border-radius:50%;background:#ff2a1f;box-shadow:0 0 10px #ff2a1f;animation:lkp 1.4s ease-in-out infinite}
+#lk:hover i,#lk:focus-visible i{background:#fff;box-shadow:none}
+@keyframes lkp{50%{opacity:.25}}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:12px;letter-spacing:.4em;color:rgba(255,255,255,.55);z-index:1}
 </style>
 </head>
 <body>
 <div id="load">ESTABLECIENDO CONEXIÓN…</div>
-<div id="stage"><div id="fin"></div><canvas id="gl" width="1920" height="1080"></canvas></div>
+<div id="stage"><div id="fin"></div><canvas id="gl" width="1920" height="1080"></canvas><a id="lk" href="https://fospinao.github.io/brutal-fotos/cumbre/" target="_blank" rel="noopener" aria-label="Abrir el demo de la landing en una pestaña nueva"><i></i>Ver demo de la landing &rarr;</a></div>
 <div id="bar"></div>
 <div id="hud">
   <button id="bp" aria-label="Anterior" title="Anterior (←)">&#9664;</button>
@@ -205,14 +211,15 @@ function plan(s,t0){
   });
   return {R,Q,n:rows.length,end};
 }
-function showFinal(as){fin.replaceChildren(as.full);fin.style.opacity=1;cv.style.display='none';}
+const lk=$('lk'),LK=10;
+function showFinal(as){fin.replaceChildren(as.full);fin.style.opacity=1;cv.style.display='none';lk.classList.toggle('on',cur===LK);}
 function stopAll(){cancelAnimationFrame(raf);raf=0;if(fade){try{fade.cancel()}catch(e){}fade=null;}}
 async function go(i,back){
   if(i<0||i>=N||i===cur) return;
   const my=++token; stopAll(); if(curAs) showFinal(curAs);
   const as=await load(i); if(my!==token||!as) return;
   $('load').style.display='none';
-  const s=S[i],prevAs=curAs; cur=i; curAs=as;
+  const s=S[i],prevAs=curAs; cur=i; curAs=as; lk.classList.remove('on');
   bar.style.width=((i+1)/N*100)+'%'; cnt.textContent=pad(i+1)+' / '+pad(N);
   try{history.replaceState(null,'','#s'+(i+1));}catch(e){}
   load(i+1);load(i+2);load(i-1);prune();
@@ -257,13 +264,17 @@ addEventListener('keydown',e=>{const k=e.key;
   if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'||k==='ArrowDown'){e.preventDefault();next();}
   else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'||k==='Backspace'){e.preventDefault();prev();}
   else if(k==='Home')go(0,true); else if(k==='End')go(N-1,true);
-  else if(k==='f'||k==='F')full(); else if(k==='p'||k==='P')toggleAuto();});
+  else if(k==='f'||k==='F')full(); else if(k==='p'||k==='P')toggleAuto();
+  else if((k==='l'||k==='L')&&cur===LK)lk.click();});
 let tx=null,ty=null;
 stage.addEventListener('pointerdown',e=>{tx=e.clientX;ty=e.clientY;});
 stage.addEventListener('pointerup',e=>{ if(tx===null)return; const dx=e.clientX-tx,dy=e.clientY-ty; tx=null;
   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){dx<0?next():prev();}
   else if(Math.abs(dx)<12&&Math.abs(dy)<12){const r=stage.getBoundingClientRect();((e.clientX-r.left)/r.width<0.28)?prev():next();}
   poke();});
+['pointerdown','pointerup'].forEach(ev=>lk.addEventListener(ev,e=>e.stopPropagation()));
+lk.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation();});
+lk.addEventListener('click',()=>setTimeout(()=>lk.blur(),0));
 addEventListener('pointermove',poke);
 $('bp').onclick=prev;$('bn').onclick=next;$('ba').onclick=toggleAuto;$('bf').onclick=full;
 function fromHash(){const m=/^#s(\d+)$/.exec(location.hash);return m?Math.max(0,Math.min(N-1,+m[1]-1)):0;}
